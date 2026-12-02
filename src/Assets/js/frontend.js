@@ -31,6 +31,15 @@ jQuery(document).ready(function ($) {
     $(document).on('click', '#closePopup', function () {
         $('#registerPopup').fadeOut(); // smoother than .hide()
     });
+
+    // ---------------- Slot Selection ----------------
+    $(document).on('click', '.cosy-slot-btn', function (e) {
+        e.preventDefault();
+        $('.cosy-slot-btn').removeClass('selected');
+        $(this).addClass('selected');
+        $('#cosy-slot-input').val($(this).data('slot'));
+    });
+
     /**
      * READ URL IMAGE PREVIEW
      * 

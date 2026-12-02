@@ -2,10 +2,6 @@
 
 namespace Cosy\Appointments;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly
-}
-
 class Loader
 {
     protected array $actions = [];
