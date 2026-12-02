@@ -262,38 +262,48 @@ defined('ABSPATH') || exit;
                                     Registration &amp; Login Page Images
                                 </h3>
                             </div>
+                            <?php
+                            $page_image_configs = [
+                                [
+                                    'image_option'   => 'cosy_registration_image_url',
+                                    'image_label'    => 'User Registration Page Image',
+                                    'preview_id'     => 'cosy_reg_preview',
+                                    'caption_option' => 'cosy_registration_image_caption',
+                                    'caption_label'  => 'User Registration Image Caption',
+                                ],
+                                [
+                                    'image_option'   => 'cosy_login_image_url',
+                                    'image_label'    => 'Customer Login Page Image',
+                                    'preview_id'     => 'cosy_login_preview',
+                                    'caption_option' => 'cosy_login_image_caption',
+                                    'caption_label'  => 'Login Page Image Caption',
+                                ],
+                            ];
+                            ?>
                             <div class="row g-4">
-                                <div class="col-md-12">
-                                    <label for="cosy_registration_image_url" class="form-label fw-bold text-secondary">User Registration Page Image</label>
-                                    <div class="input-group mb-2">
-                                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-image"></i></span>
-                                        <input type="text" class="form-control border-start-0 py-2 cosy-img-input" name="cosy_registration_image_url" id="cosy_registration_image_url" value="<?php echo esc_attr(get_option('cosy_registration_image_url')); ?>" placeholder="Select or upload image from Media Library">
-                                        <button type="button" class="btn px-3 fw-semibold cosy-media-select-btn cosy-settings-media-btn" data-target="#cosy_registration_image_url" data-preview="#cosy_reg_preview">
-                                            <i class="fa-solid fa-folder-open me-1 cosy-settings-icon-purple"></i> Choose Image
-                                        </button>
-                                    </div>
-                                    <div class="form-text text-muted">Select or upload the right-side banner image for the Customer Registration page (/user-registration/).</div>
-                                    <?php $reg_preview = get_option('cosy_registration_image_url'); ?>
-                                    <div id="cosy_reg_preview" class="mt-2 <?php echo empty($reg_preview) ? 'd-none' : ''; ?>">
-                                        <img src="<?php echo esc_url($reg_preview); ?>" class="cosy-settings-media-preview-img">
-                                    </div>
-                                </div>
+                                <?php foreach ($page_image_configs as $img_cfg) : ?>
+                                    <?php $img_preview = get_option($img_cfg['image_option']); ?>
+                                    <div class="col-md-12">
+                                        <label for="<?php echo esc_attr($img_cfg['image_option']); ?>" class="form-label fw-bold text-secondary"><?php echo esc_html($img_cfg['image_label']); ?></label>
+                                        <div class="input-group mb-2">
+                                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-image"></i></span>
+                                            <input type="text" class="form-control border-start-0 py-2 cosy-img-input" name="<?php echo esc_attr($img_cfg['image_option']); ?>" id="<?php echo esc_attr($img_cfg['image_option']); ?>" value="<?php echo esc_attr($img_preview); ?>" placeholder="Select or upload image from Media Library">
+                                            <button type="button" class="btn px-3 fw-semibold cosy-media-select-btn cosy-settings-media-btn" data-target="#<?php echo esc_attr($img_cfg['image_option']); ?>" data-preview="#<?php echo esc_attr($img_cfg['preview_id']); ?>">
+                                                <i class="fa-solid fa-folder-open me-1 cosy-settings-icon-purple"></i> Choose Image
+                                            </button>
+                                        </div>
+                                        <div id="<?php echo esc_attr($img_cfg['preview_id']); ?>" class="mt-2 <?php echo empty($img_preview) ? 'd-none' : ''; ?>">
+                                            <img src="<?php echo esc_url($img_preview); ?>" class="cosy-settings-media-preview-img">
+                                        </div>
 
-                                <div class="col-md-12">
-                                    <label for="cosy_login_image_url" class="form-label fw-bold text-secondary">Customer Login Page Image</label>
-                                    <div class="input-group mb-2">
-                                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-image"></i></span>
-                                        <input type="text" class="form-control border-start-0 py-2 cosy-img-input" name="cosy_login_image_url" id="cosy_login_image_url" value="<?php echo esc_attr(get_option('cosy_login_image_url')); ?>" placeholder="Select or upload image from Media Library">
-                                        <button type="button" class="btn px-3 fw-semibold cosy-media-select-btn cosy-settings-media-btn" data-target="#cosy_login_image_url" data-preview="#cosy_login_preview">
-                                            <i class="fa-solid fa-folder-open me-1 cosy-settings-icon-purple"></i> Choose Image
-                                        </button>
+                                        <div class="mt-3">
+                                            <label for="<?php echo esc_attr($img_cfg['caption_option']); ?>" class="form-label fw-bold text-secondary"><?php echo esc_html($img_cfg['caption_label']); ?></label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control py-2" name="<?php echo esc_attr($img_cfg['caption_option']); ?>" id="<?php echo esc_attr($img_cfg['caption_option']); ?>" value="<?php echo esc_attr(get_option($img_cfg['caption_option'], '')); ?>">
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="form-text text-muted">Select or upload the right-side banner image for the Customer Login page (/login/).</div>
-                                    <?php $login_preview = get_option('cosy_login_image_url'); ?>
-                                    <div id="cosy_login_preview" class="mt-2 <?php echo empty($login_preview) ? 'd-none' : ''; ?>">
-                                        <img src="<?php echo esc_url($login_preview); ?>" class="cosy-settings-media-preview-img">
-                                    </div>
-                                </div>
+                                <?php endforeach; ?>
                             </div>
                         </div>
 

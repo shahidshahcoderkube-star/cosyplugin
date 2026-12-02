@@ -205,11 +205,14 @@ class Assets
     {
         // 1. Primary Plugin Stylesheet (Contains theme design system, layout, and Bento utilities)
         // Loaded globally to ensure the header menu dropdown and register popup styling remain intact on all pages.
+        $style_css_path = COSY_APPT_PATH . 'src/Assets/css/style.css';
+        $style_css_ver  = file_exists($style_css_path) ? (string) filemtime($style_css_path) : COSY_APPT_VER;
+
         wp_enqueue_style(
             'cosy-style',
             COSY_APPT_URL . 'src/Assets/css/style.css',
             [],
-            COSY_APPT_VER
+            $style_css_ver
         );
 
         // 3. Typography Web Fonts (Enforces clean brand-consistent fonts)

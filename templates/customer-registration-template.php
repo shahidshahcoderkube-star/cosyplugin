@@ -81,9 +81,13 @@
         </div>
 
         <!-- Right Column: Image -->
-        <div class="cosy-reg-message">
-            <?php $reg_img = get_option('cosy_registration_image_url') ?: (plugin_dir_url(__DIR__) . 'src/Assets/images/cosy.jpg'); ?>
-            <img src="<?php echo esc_url($reg_img); ?>" alt="<?php esc_attr_e('Registration Banner', 'cosy-appointments'); ?>">
-        </div>
+        <?php
+        cosy_render_auth_image_panel(
+            'cosy_registration_image_url',
+            'cosy_registration_image_caption',
+            plugin_dir_url(__DIR__) . 'src/Assets/images/cosy.jpg',
+            __('Registration Banner', 'cosy-appointments')
+        );
+        ?>
     </div>
 </div>

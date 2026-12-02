@@ -40,9 +40,13 @@
         </div>
 
         <!-- Right Column: Image -->
-        <div class="cosy-reg-message">
-            <?php $login_img = get_option('cosy_login_image_url') ?: (plugin_dir_url(__DIR__) . 'src/Assets/images/log-in.jpg'); ?>
-            <img src="<?php echo esc_url($login_img); ?>" alt="<?php esc_attr_e('Login Illustration', 'cosy-appointments'); ?>">
-        </div>
+        <?php
+        cosy_render_auth_image_panel(
+            'cosy_login_image_url',
+            'cosy_login_image_caption',
+            plugin_dir_url(__DIR__) . 'src/Assets/images/log-in.jpg',
+            __('Login Illustration', 'cosy-appointments')
+        );
+        ?>
     </div>
 </div>

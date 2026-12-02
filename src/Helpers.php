@@ -692,3 +692,31 @@ if (!function_exists('cosy_notify_admin_provider_setup_ready')) {
         return $sent;
     }
 }
+
+if (!function_exists('cosy_render_auth_image_panel')) {
+    /**
+     * Render the right-side image and optional caption panel for auth templates.
+     *
+     * @param string $image_option      Option key storing custom image URL.
+     * @param string $caption_option    Option key storing optional caption text.
+     * @param string $default_image_url Fallback image URL when no custom image is set.
+     * @param string $alt_text          Accessible image alt text.
+     */
+    function cosy_render_auth_image_panel(string $image_option, string $caption_option, string $default_image_url, string $alt_text): void
+    {
+        $image_url = get_option($image_option) ?: $default_image_url;
+        $caption   = trim((string) get_option($caption_option, ''));
+        ?>
+        <div class="cosy-reg-message">
+            <div class="cosy-reg-image-wrap">
+                <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($alt_text); ?>">
+            </div>
+            <?php if ($caption !== '') : ?>
+                <div class="cosy-reg-caption">
+                    <p><?php echo esc_html($caption); ?></p>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+}

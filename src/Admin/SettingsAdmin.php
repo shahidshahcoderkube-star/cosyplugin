@@ -121,8 +121,14 @@ class SettingsAdmin
         register_setting('cosy_settings', 'cosy_registration_image_url', [
             'sanitize_callback' => 'esc_url_raw'
         ]);
+        register_setting('cosy_settings', 'cosy_registration_image_caption', [
+            'sanitize_callback' => 'sanitize_text_field'
+        ]);
         register_setting('cosy_settings', 'cosy_login_image_url', [
             'sanitize_callback' => 'esc_url_raw'
+        ]);
+        register_setting('cosy_settings', 'cosy_login_image_caption', [
+            'sanitize_callback' => 'sanitize_text_field'
         ]);
 
         // Email Signature Settings
