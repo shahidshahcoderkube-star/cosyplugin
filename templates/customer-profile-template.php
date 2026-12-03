@@ -27,7 +27,6 @@ $user_id = $current_user->ID;
 $first_name = get_user_meta($user_id, 'first_name', true) ?: $current_user->display_name;
 $last_name = get_user_meta($user_id, 'last_name', true);
 $email = $current_user->user_email;
-$phone = get_user_meta($user_id, 'cust_phone', true) ?: get_user_meta($user_id, 'phone', true);
 ?>
 
 <div class="container my-5" style="font-family: 'Plus Jakarta Sans', sans-serif;">
@@ -83,15 +82,9 @@ $phone = get_user_meta($user_id, 'cust_phone', true) ?: get_user_meta($user_id, 
                                 <input type="text" name="last_name" class="form-control px-3 py-2" value="<?php echo esc_attr($last_name); ?>" style="border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: 0.95rem;">
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-4">
                                 <label class="form-label text-muted fw-semibold" style="font-size: 0.85rem;"><?php esc_html_e('Email Address', 'cosy-appointments'); ?></label>
                                 <input type="email" name="email" class="form-control px-3 py-2" value="<?php echo esc_attr($email); ?>" required style="border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: 0.95rem;">
-                            </div>
-
-                            <div class="mb-4">
-                                <label class="form-label text-muted fw-semibold" style="font-size: 0.85rem;"><?php esc_html_e('Telephone Number', 'cosy-appointments'); ?></label>
-                                <input type="tel" name="cust_phone" class="form-control px-3 py-2" value="<?php echo esc_attr($phone); ?>" placeholder="<?php esc_attr_e('Enter telephone number', 'cosy-appointments'); ?>" style="border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: 0.95rem;">
-                                <small class="text-muted" style="font-size: 0.78rem;"><?php esc_html_e('Used for SMS booking confirmation alerts.', 'cosy-appointments'); ?></small>
                             </div>
 
                             <button type="submit" class="btn text-white fw-bold w-100 py-2" style="background: linear-gradient(135deg, #a44390, #6d2e67); border-radius: 10px; border: none; font-size: 0.95rem; transition: all 0.2s;">

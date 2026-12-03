@@ -12,12 +12,30 @@ if (!defined('ABSPATH')) {
  * TWILIO SMS SERVICE
  *
  * Handles E.164 phone normalization, Twilio REST API message dispatch via wp_remote_post(),
- * and Customer-only booking confirmation SMS notifications.
+ * and Provider-only booking confirmation SMS notifications (1 message per booking).
  */
 class TwilioSmsService
 {
+    public const DEFAULT_BOOKING_SMS_TEMPLATE = 'Hi {provider_name}, you have a CosyChats booking (#{order_id}) with {customer_name}. Please check your email for details.';
+
+    private const LEGACY_CUSTOMER_SMS_TEMPLATE = 'Hi {customer_name}, you have a CosyChats booking (#{order_id}) with {provider_name}. Please check your email for full details.';
+
     /**
-     * Validate a user-entered telephone string for registration/profile forms.
+     * Resolve the configured Provider booking confirmation SMS template.
+     * Automatically upgrades the legacy Customer-first default if stored untouched.
+     */
+    public static function get_booking_sms_template(): string
+    {
+        $template = trim((string) get_option('cosy_twilio_booking_sms_template', ''));
+        if ($template === '' || $template === self::LEGACY_CUSTOMER_SMS_TEMPLATE) {
+            return self::DEFAULT_BOOKING_SMS_TEMPLATE;
+        }
+
+        return $template;
+    }
+
+    /**
+     * Validate a phone number string for Twilio Admin Settings / Test SMS.
      */
     public static function is_valid_phone_input(string $phone): bool
     {
@@ -193,32 +211,19 @@ class TwilioSmsService
     }
 
     /**
-     * Send booking confirmation SMS to Customer only (never Provider), avoiding duplicates per trigger.
+     * Send booking confirmation SMS to Provider only (1 SMS per booking, no Customer SMS or reminders).
      *
-     * @param int    $order_id     Appointment post ID.
-     * @param string $trigger_type Trigger identifier: 'paid' or 'provider_confirmed'.
-     * @return bool                True if SMS sent successfully, false otherwise.
+     * @param int $order_id Appointment post ID.
+     * @return bool         True if SMS sent successfully, false otherwise.
      */
-    public static function send_customer_booking_sms(int $order_id, string $trigger_type = 'paid'): bool
+    public static function send_provider_booking_sms(int $order_id): bool
     {
         if ($order_id <= 0 || !self::is_configured()) {
             return false;
         }
 
-        $option_key = ($trigger_type === 'provider_confirmed')
-            ? 'cosy_twilio_send_on_provider_confirm'
-            : 'cosy_twilio_send_on_paid';
-
-        $default_enabled = ($trigger_type === 'provider_confirmed') ? 0 : 1;
-        if (!get_option($option_key, $default_enabled)) {
-            return false;
-        }
-
-        // Guard against duplicate SMS (e.g., WorldPay return callback + async webhook firing for same order)
-        $sent_meta_key = ($trigger_type === 'provider_confirmed')
-            ? 'cosy_sms_sent_provider_confirmed'
-            : 'cosy_sms_sent_paid';
-
+        // Guarantee at most 1 confirmation SMS per booking across concurrent WorldPay redirects + webhooks
+        $sent_meta_key = 'cosy_sms_sent_provider';
         if (get_post_meta($order_id, $sent_meta_key, true)) {
             return false;
         }
@@ -228,55 +233,53 @@ class TwilioSmsService
             return false;
         }
 
-        $customer_id = (int) get_post_meta($order_id, 'cosy_customer_id', true);
-        if ($customer_id <= 0) {
-            $customer_id = (int) $appt->post_author;
+        $provider_id    = (int) get_post_meta($order_id, 'cosy_provider_id', true);
+        $provider_user  = $provider_id > 0 ? get_userdata($provider_id) : null;
+        $provider_phone = '';
+        if ($provider_id > 0) {
+            $provider_phone = (string) (get_user_meta($provider_id, 'prov_phone', true) ?: get_user_meta($provider_id, 'phone', true));
+        }
+        if ($provider_phone === '') {
+            $provider_phone = (string) get_post_meta($order_id, 'cosy_provider_phone', true);
         }
 
-        $customer_phone = '';
-        if ($customer_id > 0) {
-            $customer_phone = (string) (get_user_meta($customer_id, 'cust_phone', true) ?: get_user_meta($customer_id, 'phone', true));
-        }
-        if ($customer_phone === '') {
-            $customer_phone = (string) get_post_meta($order_id, 'cosy_customer_phone', true);
-        }
-
-        if (trim($customer_phone) === '') {
+        if (trim($provider_phone) === '') {
             LogManager::log(
                 'orders',
                 'sms_skipped_no_phone',
-                sprintf(__('Booking SMS skipped for Order #%d (%s): customer has no phone number saved.', 'cosy-appointments'), $order_id, $trigger_type),
-                $customer_id ?: null
+                sprintf(__('Provider booking SMS skipped for Order #%d: provider has no phone number saved.', 'cosy-appointments'), $order_id),
+                $provider_id ?: null
             );
             return false;
         }
 
-        $customer_user = $customer_id > 0 ? get_userdata($customer_id) : null;
-        $customer_name = (string) get_post_meta($order_id, 'cosy_customer_name', true);
-        if ($customer_name === '' && $customer_user) {
-            $customer_name = (string) ($customer_user->first_name ?: $customer_user->display_name);
+        $provider_name = trim((string) get_post_meta($order_id, 'cosy_provider_name', true));
+        if ($provider_name === '' && $provider_user) {
+            $provider_name = trim((string) ($provider_user->first_name ?: $provider_user->display_name));
         }
-        if ($customer_name === '') {
-            $customer_name = __('there', 'cosy-appointments');
+        if ($provider_name === '') {
+            $provider_name = __('there', 'cosy-appointments');
         }
 
-        $provider_name = (string) get_post_meta($order_id, 'cosy_provider_name', true);
-        if ($provider_name === '') {
-            $provider_name = __('your CosyChats Parent', 'cosy-appointments');
+        $customer_id = (int) get_post_meta($order_id, 'cosy_customer_id', true);
+        if ($customer_id <= 0) {
+            $customer_id = (int) $appt->post_author;
+        }
+        $customer_user = $customer_id > 0 ? get_userdata($customer_id) : null;
+        $customer_name = trim((string) get_post_meta($order_id, 'cosy_customer_name', true));
+        if ($customer_name === '' && $customer_user) {
+            $customer_name = trim((string) ($customer_user->display_name ?: $customer_user->first_name));
+        }
+        if ($customer_name === '') {
+            $customer_name = __('a CosyChats customer', 'cosy-appointments');
         }
 
         $start_date   = (string) get_post_meta($order_id, 'cosy_start_date', true);
         $service_name = (string) get_post_meta($order_id, 'cosy_service_name', true);
 
-        $default_template = 'Hi {customer_name}, you have a CosyChats booking (#{order_id}) with {provider_name}. Please check your email for full details.';
-        $template         = trim((string) get_option('cosy_twilio_booking_sms_template', $default_template));
-        if ($template === '') {
-            $template = $default_template;
-        }
-
-        $message = strtr($template, [
-            '{customer_name}' => $customer_name,
+        $message = strtr(self::get_booking_sms_template(), [
             '{provider_name}' => $provider_name,
+            '{customer_name}' => $customer_name,
             '{order_id}'      => (string) $order_id,
             '{start_date}'    => $start_date,
             '{service_name}'  => $service_name,
@@ -285,7 +288,7 @@ class TwilioSmsService
         // Set lock flag before external HTTP request to reduce concurrent webhook + redirect race duplicates
         update_post_meta($order_id, $sent_meta_key, 'sending');
 
-        $result = self::send_sms($customer_phone, $message);
+        $result = self::send_sms($provider_phone, $message);
         if ($result['success']) {
             update_post_meta($order_id, $sent_meta_key, current_time('mysql'));
             update_post_meta($order_id, 'cosy_twilio_last_sid', $result['sid']);
@@ -293,8 +296,8 @@ class TwilioSmsService
             LogManager::log(
                 'orders',
                 'sms_booking_sent',
-                sprintf(__('Twilio confirmation SMS sent to Customer (%s) for Order #%d [%s]. SID: %s', 'cosy-appointments'), $customer_phone, $order_id, $trigger_type, $result['sid']),
-                $customer_id ?: null
+                sprintf(__('Twilio confirmation SMS sent to Provider (%s) for Order #%d. SID: %s', 'cosy-appointments'), $provider_phone, $order_id, $result['sid']),
+                $provider_id ?: null
             );
             return true;
         }
@@ -303,8 +306,8 @@ class TwilioSmsService
         LogManager::log(
             'orders',
             'sms_booking_failed',
-            sprintf(__('Twilio confirmation SMS failed for Order #%d (%s): %s', 'cosy-appointments'), $order_id, $customer_phone, $result['error']),
-            $customer_id ?: null
+            sprintf(__('Twilio confirmation SMS failed for Provider (%s) on Order #%d: %s', 'cosy-appointments'), $provider_phone, $order_id, $result['error']),
+            $provider_id ?: null
         );
         return false;
     }

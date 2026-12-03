@@ -674,20 +674,20 @@ defined('ABSPATH') || exit;
                                         <input type="checkbox" name="cosy_twilio_enabled" id="cosy_twilio_enabled" value="1" <?php checked(1, get_option('cosy_twilio_enabled', 0)); ?>>
                                         <span class="cosy-slider round"></span>
                                     </label>
-                                    <span class="fw-semibold text-secondary ms-2"><?php _e('Enable Twilio SMS', 'cosy-appointments'); ?></span>
+                                    <span class="fw-semibold text-secondary ms-2"><?php _e('Enable Provider Booking SMS', 'cosy-appointments'); ?></span>
                                 </div>
                             </div>
 
                             <div class="alert alert-info border-0 rounded-3 p-3 mb-4 d-flex align-items-center cosy-settings-alert-info">
                                 <i class="fa-solid fa-circle-info fs-4 me-3 cosy-settings-icon-purple"></i>
                                 <div>
-                                    <strong><?php _e('Customer Booking SMS:', 'cosy-appointments'); ?></strong>
-                                    <?php _e('Sends a short confirmation text to the Customer only when their booking is confirmed, reminding them to check their email for full details.', 'cosy-appointments'); ?>
+                                    <strong><?php _e('Provider Booking SMS:', 'cosy-appointments'); ?></strong>
+                                    <?php _e('Sends 1 confirmation text to the Provider only when a booking payment succeeds (no customer SMS or reminders), reminding them to check their email for details.', 'cosy-appointments'); ?>
                                 </div>
                             </div>
 
                             <?php
-                            $default_sms_tpl = 'Hi {customer_name}, you have a CosyChats booking (#{order_id}) with {provider_name}. Please check your email for full details.';
+                            $booking_sms_tpl = \Cosy\Appointments\Sms\TwilioSmsService::get_booking_sms_template();
                             ?>
                             <div class="row g-4">
                                 <div class="col-md-6">
@@ -724,45 +724,17 @@ defined('ABSPATH') || exit;
                                         <span class="input-group-text"><i class="fa-solid fa-globe"></i></span>
                                         <input type="text" class="form-control" name="cosy_twilio_default_country_code" id="cosy_twilio_default_country_code" value="<?php echo esc_attr(get_option('cosy_twilio_default_country_code', '')); ?>" placeholder="<?php esc_attr_e('Enter country code', 'cosy-appointments'); ?>">
                                     </div>
-                                    <div class="form-text text-muted mt-1"><?php _e('Optional: used when a customer enters a local number starting with 0.', 'cosy-appointments'); ?></div>
+                                    <div class="form-text text-muted mt-1"><?php _e('Optional: used when a provider enters a local number starting with 0 (e.g. 44 for UK).', 'cosy-appointments'); ?></div>
                                 </div>
 
                                 <div class="col-md-12">
-                                    <label class="form-label fw-bold text-secondary"><?php _e('When to Send Confirmation SMS (Customer Only)', 'cosy-appointments'); ?></label>
-                                    <div class="cosy-sms-trigger-list">
-                                        <label class="cosy-sms-trigger-row" for="cosy_twilio_send_on_paid">
-                                            <span class="cosy-switch flex-shrink-0">
-                                                <input type="hidden" name="cosy_twilio_send_on_paid" value="0">
-                                                <input type="checkbox" name="cosy_twilio_send_on_paid" id="cosy_twilio_send_on_paid" value="1" <?php checked(1, get_option('cosy_twilio_send_on_paid', 1)); ?>>
-                                                <span class="cosy-slider round"></span>
-                                            </span>
-                                            <span class="cosy-sms-trigger-text">
-                                                <strong><?php _e('Booking Payment Confirmed', 'cosy-appointments'); ?></strong>
-                                                <small><?php _e('Send SMS immediately when booking payment succeeds (alongside initial booking confirmation email).', 'cosy-appointments'); ?></small>
-                                            </span>
-                                        </label>
-                                        <label class="cosy-sms-trigger-row" for="cosy_twilio_send_on_provider_confirm">
-                                            <span class="cosy-switch flex-shrink-0">
-                                                <input type="hidden" name="cosy_twilio_send_on_provider_confirm" value="0">
-                                                <input type="checkbox" name="cosy_twilio_send_on_provider_confirm" id="cosy_twilio_send_on_provider_confirm" value="1" <?php checked(1, get_option('cosy_twilio_send_on_provider_confirm', 0)); ?>>
-                                                <span class="cosy-slider round"></span>
-                                            </span>
-                                            <span class="cosy-sms-trigger-text">
-                                                <strong><?php _e('Provider Marks Booking Confirmed', 'cosy-appointments'); ?></strong>
-                                                <small><?php _e('Send SMS when Parent (Provider) manually changes the booking status to Confirmed.', 'cosy-appointments'); ?></small>
-                                            </span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-12">
-                                    <label for="cosy_twilio_booking_sms_template" class="form-label fw-bold text-secondary"><?php _e('SMS Message Template', 'cosy-appointments'); ?></label>
+                                    <label for="cosy_twilio_booking_sms_template" class="form-label fw-bold text-secondary"><?php _e('Provider SMS Message Template', 'cosy-appointments'); ?></label>
                                     <div class="input-group">
-                                        <textarea class="form-control py-2" name="cosy_twilio_booking_sms_template" id="cosy_twilio_booking_sms_template" rows="3"><?php echo esc_textarea(get_option('cosy_twilio_booking_sms_template', $default_sms_tpl)); ?></textarea>
+                                        <textarea class="form-control py-2" name="cosy_twilio_booking_sms_template" id="cosy_twilio_booking_sms_template" rows="3"><?php echo esc_textarea($booking_sms_tpl); ?></textarea>
                                     </div>
                                     <div class="form-text text-muted mt-1">
-                                        <?php _e('Available placeholders:', 'cosy-appointments'); ?>
-                                        <code>{customer_name}</code>, <code>{provider_name}</code>, <code>{order_id}</code>, <code>{start_date}</code>, <code>{service_name}</code>
+                                        <?php _e('Sent once to the Provider per confirmed booking. Placeholders:', 'cosy-appointments'); ?>
+                                        <code>{provider_name}</code>, <code>{customer_name}</code>, <code>{order_id}</code>, <code>{start_date}</code>, <code>{service_name}</code>
                                     </div>
                                 </div>
                             </div>
@@ -774,7 +746,7 @@ defined('ABSPATH') || exit;
                                         <i class="fa-solid fa-vial-circle-check fs-4 cosy-settings-icon-purple"></i>
                                         <h5 class="fw-bold text-dark m-0"><?php _e('Send Test SMS', 'cosy-appointments'); ?></h5>
                                     </div>
-                                    <p class="text-muted small mb-3"><?php _e('Verify your Twilio credentials by sending a test SMS. Click "Save Configurations" first after updating credentials above. Trial accounts can only send to verified numbers.', 'cosy-appointments'); ?></p>
+                                    <p class="text-muted small mb-3"><?php _e('Verify your Twilio credentials by sending a test SMS. Click "Save Configurations" first after updating credentials above.', 'cosy-appointments'); ?></p>
 
                                     <div class="row g-2 align-items-center">
                                         <div class="col-md-7">

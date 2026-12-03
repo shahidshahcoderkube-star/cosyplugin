@@ -273,12 +273,6 @@ class SettingsAdmin
         register_setting('cosy_settings', 'cosy_twilio_default_country_code', [
             'sanitize_callback' => 'sanitize_text_field'
         ]);
-        register_setting('cosy_settings', 'cosy_twilio_send_on_paid', [
-            'sanitize_callback' => 'absint'
-        ]);
-        register_setting('cosy_settings', 'cosy_twilio_send_on_provider_confirm', [
-            'sanitize_callback' => 'absint'
-        ]);
         register_setting('cosy_settings', 'cosy_twilio_booking_sms_template', [
             'sanitize_callback' => 'sanitize_textarea_field'
         ]);
@@ -334,7 +328,7 @@ class SettingsAdmin
             wp_send_json_error(['message' => __('Please enter a valid mobile number with country code.', 'cosy-appointments')]);
         }
 
-        $body   = sprintf(__('CosyChats Twilio SMS test message sent at %s. Please check your email for full details.', 'cosy-appointments'), current_time('d M Y, H:i'));
+        $body   = sprintf(__('CosyChats Twilio SMS test message sent at %s. Please check your email for details.', 'cosy-appointments'), current_time('d M Y, H:i'));
         $result = \Cosy\Appointments\Sms\TwilioSmsService::send_sms($test_phone, $body);
 
         if ($result['success']) {

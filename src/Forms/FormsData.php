@@ -128,17 +128,11 @@ class FormsData
             $name = ucwords(strtolower($name));
         }
         $email = !empty($_POST['cust_email']) ? sanitize_email($_POST['cust_email']) : '';
-        $phone = !empty($_POST['cust_phone']) ? sanitize_text_field(wp_unslash($_POST['cust_phone'])) : '';
         $pass  = !empty($_POST['cust_pass']) ? $_POST['cust_pass'] : '';
 
         // Validate required fields
-        if (empty($name) || empty($email) || empty($phone) || empty($pass)) {
+        if (empty($name) || empty($email) || empty($pass)) {
             $this->send_response(false, __('All fields are required.', 'cosy-appointments'));
-            return;
-        }
-
-        if (!\Cosy\Appointments\Sms\TwilioSmsService::is_valid_phone_input($phone)) {
-            $this->send_response(false, __('Please enter a valid telephone number.', 'cosy-appointments'));
             return;
         }
 
@@ -196,7 +190,6 @@ class FormsData
 
         // Save extra meta
         update_user_meta($user_id, 'first_name', $name);
-        update_user_meta($user_id, 'cust_phone', $phone);
         update_user_meta($user_id, 'role_type', 'customer');
         update_user_meta($user_id, 'account_status', 'pending'); // Set customer status to pending
         update_user_meta($user_id, 'cosy_declarations_accepted', 1);
@@ -547,15 +540,9 @@ class FormsData
         $first_name = !empty($_POST['first_name']) ? sanitize_text_field($_POST['first_name']) : '';
         $last_name  = !empty($_POST['last_name']) ? sanitize_text_field($_POST['last_name']) : '';
         $email      = !empty($_POST['email']) ? sanitize_email($_POST['email']) : '';
-        $phone      = isset($_POST['cust_phone']) ? sanitize_text_field(wp_unslash($_POST['cust_phone'])) : '';
 
         if (empty($first_name) || empty($email)) {
             $this->send_response(false, __('First Name and Email are required.', 'cosy-appointments'));
-            return;
-        }
-
-        if ($phone !== '' && !\Cosy\Appointments\Sms\TwilioSmsService::is_valid_phone_input($phone)) {
-            $this->send_response(false, __('Please enter a valid telephone number.', 'cosy-appointments'));
             return;
         }
 
@@ -588,11 +575,6 @@ class FormsData
             // Save metadata
             update_user_meta($user_id, 'first_name', $first_name);
             update_user_meta($user_id, 'last_name', $last_name);
-            if ($phone !== '') {
-                update_user_meta($user_id, 'cust_phone', $phone);
-            } else {
-                delete_user_meta($user_id, 'cust_phone');
-            }
 
             // Log profile update
             \Cosy\Appointments\Common\LogManager::log(
