@@ -612,6 +612,9 @@ class Frontend
             if (!empty($customer_email)) {
                 cosy_send_html_email($customer_email, $tpl['subject'], $tpl['heading'], $tpl['content']);
             }
+            if ($new_status === 'confirmed') {
+                \Cosy\Appointments\Sms\TwilioSmsService::send_customer_booking_sms((int) $order_id, 'provider_confirmed');
+            }
             if (!empty($admin_email)) {
                 $admin_subject = sprintf(__('Provider Order #%s Status Updated to %s', 'cosy-appointments'), $order_id, ucfirst($new_status));
                 cosy_send_html_email($admin_email, $admin_subject, $tpl['heading'], $tpl['content']);
@@ -1293,9 +1296,10 @@ class Frontend
             'payment_date'       => $payment_date,
         ];
 
-        // 1. Send Customer Email
+        // 1. Send Customer Email & Optional Booking Confirmation SMS (Customer Only)
         $cust_tpl = \Cosy\Appointments\Email\EmailTemplates::get_booking_customer_template($booking_data);
         cosy_send_html_email($current_user->user_email, $cust_tpl['subject'], $cust_tpl['heading'], $cust_tpl['content']);
+        \Cosy\Appointments\Sms\TwilioSmsService::send_customer_booking_sms((int) $order_id, 'paid');
 
         // 2. Send Provider Email
         if (!empty($provider_email)) {

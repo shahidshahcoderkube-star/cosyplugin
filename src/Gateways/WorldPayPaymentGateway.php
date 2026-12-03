@@ -309,6 +309,7 @@ class WorldPayPaymentGateway
             'cosy_customer_id'        => $current_user->ID,
             'cosy_customer_name'      => $current_user->display_name,
             'cosy_customer_email'     => $current_user->user_email,
+            'cosy_customer_phone'     => get_user_meta($current_user->ID, 'cust_phone', true) ?: get_user_meta($current_user->ID, 'phone', true),
             'cosy_start_date'         => $start_date,
             'cosy_end_date'           => $end_date,
             'cosy_weekly_booking'     => $weekly_booking,

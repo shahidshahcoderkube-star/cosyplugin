@@ -30,6 +30,7 @@ class SettingsAdmin
         $loader->add_action('admin_init', $this, 'register_settings');
         $loader->add_action('admin_enqueue_scripts', $this, 'enqueue_settings_assets');
         $loader->add_action('wp_ajax_cosy_test_smtp_email', $this, 'ajax_send_test_email');
+        $loader->add_action('wp_ajax_cosy_test_twilio_sms', $this, 'ajax_send_test_sms');
     }
 
     /**
@@ -255,6 +256,32 @@ class SettingsAdmin
         register_setting('cosy_settings', 'cosy_smtp_from_email', [
             'sanitize_callback' => 'sanitize_email'
         ]);
+
+        // Twilio SMS Configuration Settings
+        register_setting('cosy_settings', 'cosy_twilio_enabled', [
+            'sanitize_callback' => 'absint'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_account_sid', [
+            'sanitize_callback' => 'sanitize_text_field'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_auth_token', [
+            'sanitize_callback' => 'sanitize_text_field'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_from_number', [
+            'sanitize_callback' => 'sanitize_text_field'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_default_country_code', [
+            'sanitize_callback' => 'sanitize_text_field'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_send_on_paid', [
+            'sanitize_callback' => 'absint'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_send_on_provider_confirm', [
+            'sanitize_callback' => 'absint'
+        ]);
+        register_setting('cosy_settings', 'cosy_twilio_booking_sms_template', [
+            'sanitize_callback' => 'sanitize_textarea_field'
+        ]);
     }
 
     public function sanitize_charge($value)
@@ -289,6 +316,33 @@ class SettingsAdmin
         } else {
             \Cosy\Appointments\Common\LogManager::log('email', 'test_email_failed', "SMTP Test email failed to {$test_to}");
             wp_send_json_error(['message' => __('Failed to send test email. Please check your SMTP host, port, credentials, and error log.', 'cosy-appointments')]);
+        }
+    }
+
+    /**
+     * AJAX handler for dispatching a test Twilio SMS from Global Settings.
+     */
+    public function ajax_send_test_sms(): void
+    {
+        check_ajax_referer('cosy_test_sms_nonce', 'security');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Permission denied.', 'cosy-appointments')]);
+        }
+
+        $test_phone = sanitize_text_field(wp_unslash($_POST['test_phone'] ?? ''));
+        if (!\Cosy\Appointments\Sms\TwilioSmsService::is_valid_phone_input($test_phone)) {
+            wp_send_json_error(['message' => __('Please enter a valid mobile number with country code.', 'cosy-appointments')]);
+        }
+
+        $body   = sprintf(__('CosyChats Twilio SMS test message sent at %s. Please check your email for full details.', 'cosy-appointments'), current_time('d M Y, H:i'));
+        $result = \Cosy\Appointments\Sms\TwilioSmsService::send_sms($test_phone, $body);
+
+        if ($result['success']) {
+            \Cosy\Appointments\Common\LogManager::log('settings', 'test_sms_sent', "Twilio Test SMS sent to {$test_phone}. SID: {$result['sid']}");
+            wp_send_json_success(['message' => sprintf(__('Test SMS sent successfully to %s! (SID: %s)', 'cosy-appointments'), $test_phone, $result['sid'])]);
+        } else {
+            \Cosy\Appointments\Common\LogManager::log('settings', 'test_sms_failed', "Twilio Test SMS failed for {$test_phone}: {$result['error']}");
+            wp_send_json_error(['message' => $result['error'] ?: __('Failed to send test SMS. Please verify your Twilio settings.', 'cosy-appointments')]);
         }
     }
 

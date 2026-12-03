@@ -20,6 +20,11 @@
                     <input type="email" name="cust_email" id="cust_email" placeholder="<?php esc_attr_e('Email', 'cosy-appointments'); ?>" required autocomplete="off">
                 </div>
 
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="cust_phone"><?php esc_html_e('Telephone Number', 'cosy-appointments'); ?></label>
+                    <input type="tel" name="cust_phone" id="cust_phone" placeholder="<?php esc_attr_e('Enter telephone number', 'cosy-appointments'); ?>" required autocomplete="tel">
+                </div>
+
                 <div class="form-group" style="margin-bottom: 18px;">
                     <label for="cust_pass"><?php esc_html_e('Password', 'cosy-appointments'); ?></label>
                     <div class="cosy-password-wrapper">

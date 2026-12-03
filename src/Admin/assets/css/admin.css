@@ -2551,6 +2551,8 @@ input.cosy-review-checkbox:checked::before {
 }
 
 .cosy-settings-wrap .input-group {
+    display: flex;
+    align-items: center;
     border: 1px solid #dee2e6;
     border-radius: 8px;
     overflow: hidden;
@@ -2563,24 +2565,38 @@ input.cosy-review-checkbox:checked::before {
     box-shadow: 0 0 0 0.25rem rgba(164, 67, 144, 0.15);
 }
 
-.cosy-settings-wrap .input-group-text {
-    border: none;
-    background-color: transparent;
+.cosy-settings-wrap .input-group .input-group-text {
+    border: none !important;
+    background-color: transparent !important;
     color: #64748b;
-    padding-right: 0;
+    padding: 0 10px 0 14px !important;
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.cosy-settings-wrap .form-control {
-    border: none;
-    outline: none;
-    box-shadow: none;
-    padding-left: 12px;
+.cosy-settings-wrap .input-group .form-control,
+.cosy-settings-wrap .input-group input.form-control,
+.cosy-settings-wrap .input-group textarea.form-control {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    min-height: 40px;
+    background-color: transparent !important;
+}
+
+.cosy-settings-wrap .input-group .input-group-text + input.form-control {
+    padding-left: 4px !important;
 }
 
 .cosy-settings-wrap .form-select {
-    border: none;
-    outline: none;
-    box-shadow: none;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
     padding-left: 12px;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     background-position: right 0.75rem center;
@@ -2595,11 +2611,69 @@ input.cosy-review-checkbox:checked::before {
     font-weight: 500;
 }
 
-.cosy-settings-wrap .form-control:focus,
+.cosy-settings-wrap .input-group .form-control:focus,
+.cosy-settings-wrap .input-group input.form-control:focus,
+.cosy-settings-wrap .input-group textarea.form-control:focus,
 .cosy-settings-wrap .form-select:focus {
-    border: none;
-    outline: none;
-    box-shadow: none;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.cosy-settings-wrap .cosy-smtp-toggle-pass-btn {
+    border: none !important;
+    background: transparent !important;
+    color: #64748b;
+    padding: 0 14px !important;
+    min-height: 40px;
+    box-shadow: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Twilio SMS Confirmation Trigger Rows */
+.cosy-settings-wrap .cosy-sms-trigger-list {
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    margin: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-row + .cosy-sms-trigger-row {
+    border-top: 1px solid #f1f5f9;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-row:hover {
+    background-color: #fdf5fc;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-text strong {
+    font-size: 0.92rem;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.cosy-settings-wrap .cosy-sms-trigger-text small {
+    font-size: 0.8rem;
+    color: #64748b;
 }
 
 .cosy-settings-wrap .w-20 {
@@ -2641,13 +2715,24 @@ input.cosy-review-checkbox:checked::before {
 }
 
 .cosy-settings-wrap #btn-toggle-smtp-pass:hover,
-.cosy-settings-wrap #btn-toggle-smtp-pass:focus {
-    background-color: #fdf2fb;
-    color: #a44390;
-    border-color: #dee2e6;
+.cosy-settings-wrap #btn-toggle-smtp-pass:focus,
+.cosy-settings-wrap #btn-toggle-twilio-token:hover,
+.cosy-settings-wrap #btn-toggle-twilio-token:focus {
+    background-color: #fdf2fb !important;
+    color: #a44390 !important;
+    border: none !important;
 }
 
-.cosy-settings-wrap #cosy_test_smtp_recipient:focus {
+.cosy-settings-wrap #cosy_test_smtp_recipient,
+.cosy-settings-wrap #cosy_test_sms_recipient {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 40px;
+}
+
+.cosy-settings-wrap #cosy_test_smtp_recipient:focus,
+.cosy-settings-wrap #cosy_test_sms_recipient:focus {
     border-color: #a44390;
     box-shadow: 0 0 0 0.2rem rgba(164, 67, 144, 0.2);
 }

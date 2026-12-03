@@ -133,6 +133,7 @@ class Assets
             'currencyCode'   => cosy_get_currency_code(),
             'nonce'          => wp_create_nonce('cosy_admin_nonce'),
             'testSmtpNonce'  => wp_create_nonce('cosy_test_smtp_nonce'),
+            'testSmsNonce'   => wp_create_nonce('cosy_test_sms_nonce'),
         ]);
 
         // Enqueue dedicated Dashboard Admin CSS & JS ONLY on the main booking dashboard page
@@ -358,12 +359,15 @@ class Assets
             true
         );
 
+        $validation_js_path = COSY_APPT_PATH . 'src/Assets/js/validation.js';
+        $validation_js_ver  = file_exists($validation_js_path) ? (string) filemtime($validation_js_path) : COSY_APPT_VER;
+
         // 17. Cosy Forms Controller script (Binds form events, AJAX saves, and updates for availability and profile details)
         wp_enqueue_script(
             'cosy-validation',
             COSY_APPT_URL . 'src/Assets/js/validation.js',
             ['cosy-api', 'jquery', 'jquery-validate', 'cosy-alert'],
-            COSY_APPT_VER,
+            $validation_js_ver,
             true
         );
 

@@ -1087,31 +1087,24 @@ jQuery(document).ready(function ($) {
                 }
             });
 
-            // Toggle SMTP Password Visibility
-            $(document).on('click', '#btn-toggle-smtp-pass', function () {
-                const passInput = $('#cosy_smtp_pass');
-                const eyeIcon = $('#eye-smtp-pass');
-                if (passInput.length) {
-                    if (passInput.attr('type') === 'password') {
-                        passInput.attr('type', 'text');
-                        eyeIcon.removeClass('fa-eye').addClass('fa-eye-slash');
-                    } else {
-                        passInput.attr('type', 'password');
-                        eyeIcon.removeClass('fa-eye-slash').addClass('fa-eye');
-                    }
-                }
-            });
+            const toggleSecretInput = function (inputSelector, iconSelector) {
+                const secretInput = $(inputSelector);
+                const eyeIcon = $(iconSelector);
+                if (!secretInput.length) return;
 
-            // Dispatch Test SMTP Email
-            $(document).on('click', '#btn-send-smtp-test', function () {
-                const btn = $(this);
-                const testInput = $('#cosy_test_smtp_recipient');
-                const resultBox = $('#smtp-test-result');
-                const btnText = $('#btn-test-text');
-                const email = $.trim(testInput.val());
+                const show = secretInput.attr('type') === 'password';
+                secretInput.attr('type', show ? 'text' : 'password');
+                eyeIcon.toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
+            };
 
-                if (!email) {
-                    resultBox.show().attr('class', 'alert alert-danger p-2 small').text('Please enter an email address.');
+            const dispatchTestAction = function (cfg) {
+                const btn = $(cfg.btnSelector);
+                const recipient = $.trim($(cfg.inputSelector).val());
+                const resultBox = $(cfg.resultSelector);
+                const btnText = $(cfg.btnTextSelector);
+
+                if (!recipient) {
+                    resultBox.show().attr('class', 'alert alert-danger p-2 small').text(cfg.emptyMessage);
                     return;
                 }
 
@@ -1120,25 +1113,66 @@ jQuery(document).ready(function ($) {
                 resultBox.hide();
 
                 const ajaxUrl = (window.cosyAdmin && window.cosyAdmin.ajaxUrl) ? window.cosyAdmin.ajaxUrl : (window.ajaxurl || 'admin-ajax.php');
-                const nonce = (window.cosyAdmin && window.cosyAdmin.testSmtpNonce) ? window.cosyAdmin.testSmtpNonce : '';
+                const payload = { action: cfg.action, security: cfg.nonce };
+                payload[cfg.payloadKey] = recipient;
 
-                $.post(ajaxUrl, {
-                    action: 'cosy_test_smtp_email',
-                    security: nonce,
-                    test_email: email
-                }).done(function (res) {
+                $.post(ajaxUrl, payload).done(function (res) {
                     btn.prop('disabled', false);
-                    btnText.text('Send Test Email');
+                    btnText.text(cfg.defaultBtnText);
                     resultBox.show();
                     if (res && res.success) {
-                        resultBox.attr('class', 'alert alert-success p-2 small').text(res.data.message || 'Test email sent successfully!');
+                        resultBox.attr('class', 'alert alert-success p-2 small').text((res.data && res.data.message) ? res.data.message : cfg.successFallback);
                     } else {
-                        resultBox.attr('class', 'alert alert-danger p-2 small').text((res && res.data && res.data.message) ? res.data.message : 'Failed to send test email.');
+                        resultBox.attr('class', 'alert alert-danger p-2 small').text((res && res.data && res.data.message) ? res.data.message : cfg.failFallback);
                     }
                 }).fail(function () {
                     btn.prop('disabled', false);
-                    btnText.text('Send Test Email');
-                    resultBox.show().attr('class', 'alert alert-danger p-2 small').text('Network or server error while sending test email.');
+                    btnText.text(cfg.defaultBtnText);
+                    resultBox.show().attr('class', 'alert alert-danger p-2 small').text(cfg.networkError);
+                });
+            };
+
+            // Toggle SMTP Password & Twilio Auth Token Visibility
+            $(document).on('click', '#btn-toggle-smtp-pass', function () {
+                toggleSecretInput('#cosy_smtp_pass', '#eye-smtp-pass');
+            });
+            $(document).on('click', '#btn-toggle-twilio-token', function () {
+                toggleSecretInput('#cosy_twilio_auth_token', '#eye-twilio-token');
+            });
+
+            // Dispatch Test SMTP Email
+            $(document).on('click', '#btn-send-smtp-test', function () {
+                dispatchTestAction({
+                    btnSelector: '#btn-send-smtp-test',
+                    inputSelector: '#cosy_test_smtp_recipient',
+                    resultSelector: '#smtp-test-result',
+                    btnTextSelector: '#btn-test-text',
+                    action: 'cosy_test_smtp_email',
+                    nonce: (window.cosyAdmin && window.cosyAdmin.testSmtpNonce) ? window.cosyAdmin.testSmtpNonce : '',
+                    payloadKey: 'test_email',
+                    emptyMessage: 'Please enter an email address.',
+                    defaultBtnText: 'Send Test Email',
+                    successFallback: 'Test email sent successfully!',
+                    failFallback: 'Failed to send test email.',
+                    networkError: 'Network or server error while sending test email.'
+                });
+            });
+
+            // Dispatch Test Twilio SMS
+            $(document).on('click', '#btn-send-sms-test', function () {
+                dispatchTestAction({
+                    btnSelector: '#btn-send-sms-test',
+                    inputSelector: '#cosy_test_sms_recipient',
+                    resultSelector: '#sms-test-result',
+                    btnTextSelector: '#btn-test-sms-text',
+                    action: 'cosy_test_twilio_sms',
+                    nonce: (window.cosyAdmin && window.cosyAdmin.testSmsNonce) ? window.cosyAdmin.testSmsNonce : '',
+                    payloadKey: 'test_phone',
+                    emptyMessage: 'Please enter a valid mobile phone number.',
+                    defaultBtnText: 'Send Test SMS',
+                    successFallback: 'Test SMS sent successfully!',
+                    failFallback: 'Failed to send test SMS.',
+                    networkError: 'Network or server error while sending test SMS.'
                 });
             });
         },

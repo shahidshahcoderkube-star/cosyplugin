@@ -140,6 +140,7 @@ var CosyApp = (function ($) {
                 rules: {
                     cust_name: { required: true, minlength: 3 },
                     cust_email: { required: true, email: true },
+                    cust_phone: { required: true, minlength: 7, maxlength: 20 },
                     cust_pass: { required: true, minlength: 6 },
                     prov_name: { required: true, minlength: 3 },
                     prov_email: { required: true, email: true },
@@ -1245,7 +1246,8 @@ var CosyApp = (function ($) {
                 cosy_profile_nonce: $('#cosy_profile_nonce_field').val(),
                 first_name: $form.find("input[name='first_name']").val(),
                 last_name: $form.find("input[name='last_name']").val(),
-                email: $form.find("input[name='email']").val()
+                email: $form.find("input[name='email']").val(),
+                cust_phone: $form.find("input[name='cust_phone']").val()
             };
 
             $.ajax({

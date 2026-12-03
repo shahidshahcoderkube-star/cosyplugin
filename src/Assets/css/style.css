@@ -3790,6 +3790,7 @@ body {
 
     .cosy-form input[type="text"],
     .cosy-form input[type="email"],
+    .cosy-form input[type="tel"],
     .cosy-form input[type="password"],
     .cosy-form select,
     .cosy-form textarea {
